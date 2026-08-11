@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Erica's Birthday — Version 2</title>
+
+<style>
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+  background:#000;
+  color:white;
+}
+
+.screen{
+  position:fixed;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:25px;
+}
+
+.hidden{display:none!important}
+
+#opening{
+  background:radial-gradient(circle,#252525,#000);
+}
+
+.serious{
+  font-size:clamp(24px,7vw,42px);
+  font-weight:900;
+  margin-bottom:25px;
+}
+
+.small{
+  font-size:18px;
+  color:#ccc;
+}
+
+.erica{
+  font-size:clamp(42px,13vw,80px);
+  font-weight:900;
+  color:#ffcc00;
+  text-shadow:0 0 20px #ff9900;
+  margin:10px 0 30px;
+}
+
+button{
+  border:0;
+  border-radius:50px;
+  padding:16px 30px;
+  font-size:18px;
+  font-weight:bold;
+  background:#ffcc00;
+  color:#222;
+  cursor:pointer;
+}
+
+#loading{
+  background:linear-gradient(135deg,#111,#272727);
+}
+
+.loading-title{
+  font-size:25px;
+  margin-bottom:20px;
+}
+
+.bar{
+  width:85%;
+  max-width:400px;
+  height:22px;
+  background:#333;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.progress{
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg,#ffcc00,#ff5e00);
+}
+
+.percent{
+  margin-top:15px;
+  font-size:22px;
+  font-weight:bold;
+}
+
+.poem{
+  display:none;
+  margin-top:20px;
+  font-size:20px;
+  line-height:1.7;
+}
+
+#story{
+  background:#111;
+}
+
+.book{
+  max-width:700px;
+  font-family:Georgia,serif;
+}
+
+.story-text{
+  font-size:clamp(24px,7vw,40px);
+  line-height:1.5;
+  opacity:0;
+  transition:opacity 1s;
+}
+
+.story-text.show{
+  opacity:1;
+}
+
+.end{
+  font-size:45px;
+  font-weight:bold;
+}
+
+#black{
+  background:#000;
+}
+
+.countdown{
+  font-size:80px;
+  font-weight:900;
+}
+
+#party{
+  background:
+    radial-gradient(circle at 50% 30%,#ff5ca8,transparent 35%),
+    linear-gradient(135deg,#5511aa,#ff176f,#ff9d00);
+  overflow:hidden;
+}
+
+.party-title{
+  font-size:clamp(34px,10vw,70px);
+  font-weight:1000;
+  color:#fff;
+  text-shadow:
+    0 0 5px #fff,
+    0 0 15px #ffe600,
+    0 0 30px #ff00aa;
+  animation:pop .7s infinite alternate;
+  z-index:5;
+}
+
+.message{
+  font-size:clamp(17px,4.5vw,25px);
+  line-height:1.5;
+  max-width:600px;
+  z-index:5;
+}
+
+.cake{
+  position:relative;
+  width:170px;
+  height:110px;
+  margin:25px 0;
+  z-index:5;
+}
+
+.cake-body{
+  position:absolute;
+  bottom:0;
+  width:170px;
+  height:80px;
+  background:#ff75b5;
+  border-radius:15px;
+  box-shadow:inset 0 -15px #e74791;
+}
+
+.cake-top{
+  position:absolute;
+  top:25px;
+  width:170px;
+  height:35px;
+  background:#fff0fa;
+  border-radius:50%;
+}
+
+.candle{
+  position:absolute;
+  width:10px;
+  height:35px;
+  background:#58d7ff;
+  top:-5px;
+  border-radius:5px;
+}
+
+.candle:nth-child(1){left:45px}
+.candle:nth-child(2){left:80px}
+.candle:nth-child(3){left:115px}
+
+.flame{
+  position:absolute;
+  width:13px;
+  height:18px;
+  background:#fff200;
+  border-radius:50% 50% 50% 0;
+  transform:rotate(-45deg);
+  top:-23px;
+  left:-1px;
+  animation:flame .25s infinite alternate;
+}
+
+.balloon{
+  position:absolute;
+  width:65px;
+  height:80px;
+  border-radius:50%;
+  animation:float 3s ease-in-out infinite;
+}
+
+.balloon:after{
+  content:"";
+  position:absolute;
+  width:2px;
+  height:100px;
+  background:rgba(255,255,255,.7);
+  top:75px;
+  left:32px;
+}
+
+.b1{background:#ff3b30;left:7%;top:10%}
+.b2{background:#ffe600;right:8%;top:15%;animation-delay:.5s}
+.b3{background:#00e5ff;left:12%;bottom:10%;animation-delay:1s}
+.b4{background:#8cff00;right:12%;bottom:12%;animation-delay:1.5s}
+
+.confetti{
+  position:absolute;
+  width:10px;
+  height:18px;
+  top:-30px;
+  animation:fall 3s linear infinite;
+}
+
+.confetti:nth-child(1){left:5%;background:#ff0}
+.confetti:nth-child(2){left:15%;background:#0ff;animation-delay:1s}
+.confetti:nth-child(3){left:25%;background:#f0f;animation-delay:1.7s}
+.confetti:nth-child(4){left:40%;background:#fff;animation-delay:.5s}
+.confetti:nth-child(5){left:55%;background:#ff0;animation-delay:2s}
+.confetti:nth-child(6){left:70%;background:#0ff;animation-delay:1.2s}
+.confetti:nth-child(7){left:85%;background:#f0f;animation-delay:.8s}
+.confetti:nth-child(8){left:95%;background:#fff;animation-delay:1.5s}
+
+@keyframes pop{
+  from{transform:scale(1)}
+  to{transform:scale(1.06)}
+}
+
+@keyframes flame{
+  from{transform:rotate(-45deg) scale(1)}
+  to{transform:rotate(-40deg) scale(1.2)}
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-25px) rotate(5deg)}
+}
+
+@keyframes fall{
+  from{transform:translateY(-30px) rotate(0)}
+  to{transform:translateY(110vh) rotate(720deg)}
+}
+</style>
+</head>
+
+<body>
+
+<section id="opening" class="screen">
+  <div class="serious">
+    ⚠️ THIS IS A SERIOUS MATTER.<br>
+    VERY IMPORTANT.
+  </div>
+
+  <div class="small">This video is specially made for…</div>
+
+  <div class="erica">ERICA</div>
+
+  <div class="small">Please wait…</div>
+
+  <br>
+
+  <button onclick="start()">▶ TAP TO START</button>
+</section>
+
+<section id="loading" class="screen hidden">
+  <div class="loading-title">Preparing something…</div>
+
+  <div class="bar">
+    <div id="progress" class="progress"></div>
+  </div>
+
+  <div id="percent" class="percent">0%</div>
+
+  <div id="poem" class="poem">
+    🍬 Ada gula ada semut,<br>
+    Ada Erica ada kita.<br>
+    Kalau loading-nya lama,<br>
+    <b>Suka-suka gua. 🤣</b>
+  </div>
+</section>
+
+<section id="story" class="screen hidden">
+  <div class="book">
+
+    <div id="story1" class="story-text">
+      📖 Once upon a time,<br>
+      there was a girl named Erica…
+    </div>
+
+    <div id="story2" class="story-text">
+      And until this very day…
+    </div>
+
+    <div id="story3" class="story-text">
+      she is still Erica.
+    </div>
+
+    <div id="story4" class="story-text end">
+      The End. 😂
+    </div>
+
+  </div>
+</section>
+
+<section id="black" class="screen hidden">
+  <div id="count" class="countdown"></div>
+</section>
+
+<section id="party" class="screen hidden">
+
+  <div class="balloon b1"></div>
+  <div class="balloon b2"></div>
+  <div class="balloon b3"></div>
+  <div class="balloon b4"></div>
+
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+  <div class="confetti"></div>
+
+  <div class="party-title">
+    🎉 HAPPY BIRTHDAY, ERICA!!! 🎉
+  </div>
+
+  <div class="cake">
+    <div class="cake-body"></div>
+    <div class="cake-top"></div>
+
+    <div class="candle">
+      <div class="flame"></div>
+    </div>
+
+    <div class="candle">
+      <div class="flame"></div>
+    </div>
+
+    <div class="candle">
+      <div class="flame"></div>
+    </div>
+  </div>
+
+  <div class="message">
+    Wishing you a wonderful birthday! ❤️<br>
+    May you always be happy, healthy,<br>
+    successful, and surrounded by people<br>
+    who love and appreciate you. 🎈
+  </div>
+
+</section>
+
+<script>
+
+let audioContext;
+let musicTimer;
+
+function startMusic(){
+
+  audioContext = new (
+    window.AudioContext ||
+    window.webkitAudioContext
+  )();
+
+  const notes = [
+    261.63,261.63,293.66,261.63,349.23,329.63,
+    261.63,261.63,293.66,261.63,392.00,349.23,
+    261.63,261.63,523.25,440.00,349.23,329.63,293.66,
+    466.16,466.16,440.00,349.23,392.00,349.23
+  ];
+
+  let i=0;
+
+  musicTimer=setInterval(()=>{
+
+    const osc=audioContext.createOscillator();
+    const gain=audioContext.createGain();
+
+    osc.type="triangle";
+    osc.frequency.value=notes[i];
+
+    gain.gain.setValueAtTime(
+      0.0001,
+      audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.12,
+      audioContext.currentTime+0.03
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      audioContext.currentTime+0.35
+    );
+
+    osc.connect(gain);
+    gain.connect(audioContext.destination);
+
+    osc.start();
+
+    osc.stop(
+      audioContext.currentTime+0.4
+    );
+
+    i++;
+
+    if(i>=notes.length){
+      i=0;
+    }
+
+  },430);
+}
+
+
+function show(id){
+
+  document.querySelectorAll(".screen").forEach(x=>{
+    x.classList.add("hidden");
+  });
+
+  document.getElementById(id).classList.remove("hidden");
+}
+
+
+function start(){
+
+  startMusic();
+
+  show("loading");
+
+  let progress=0;
+
+  let timer=setInterval(()=>{
+
+    progress++;
+
+    document.getElementById("progress").style.width=
+      progress+"%";
+
+    document.getElementById("percent").innerText=
+      progress+"%";
+
+    if(progress===72){
+      document.getElementById("poem").style.display=
+        "block";
+    }
+
+    if(progress>=100){
+
+      clearInterval(timer);
+
+      setTimeout(()=>{
+        showStory();
+      },700);
+    }
+
+  },25);
+}
+
+
+function showStory(){
+
+  show("story");
+
+  setTimeout(()=>{
+    document.getElementById("story1")
+      .classList.add("show");
+  },300);
+
+  setTimeout(()=>{
+    document.getElementById("story1")
+      .classList.remove("show");
+
+    document.getElementById("story2")
+      .classList.add("show");
+  },2800);
+
+  setTimeout(()=>{
+    document.getElementById("story2")
+      .classList.remove("show");
+
+    document.getElementById("story3")
+      .classList.add("show");
+  },5000);
+
+  setTimeout(()=>{
+    document.getElementById("story3")
+      .classList.remove("show");
+
+    document.getElementById("story4")
+      .classList.add("show");
+  },7000);
+
+  setTimeout(()=>{
+
+    show("black");
+
+    surprise();
+
+  },9500);
+}
+
+
+function surprise(){
+
+  let count=3;
+
+  document.getElementById("count").innerText=count;
+
+  let timer=setInterval(()=>{
+
+    count--;
+
+    if(count>0){
+      document.getElementById("count").innerText=count;
+    }
+
+    if(count===0){
+
+      clearInterval(timer);
+
+      setTimeout(()=>{
+        show("party");
+      },500);
+
+    }
+
+  },700);
+}
+
+</script>
+
+</body>
+</html>
